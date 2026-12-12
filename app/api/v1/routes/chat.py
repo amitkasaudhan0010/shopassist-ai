@@ -24,6 +24,7 @@ async def chat(request: ChatRequest):
             conversation_id=request.conversation_id or uuid4(),
             message=request.message,
             answer=answer,
+            response=answer,
             status="success"
         )
 

@@ -13,7 +13,8 @@ class ChatRequest(BaseModel):
 
 
 class ChatResponse(BaseModel):
-    conversation_id: UUID
-    message: str
+    conversation_id: Optional[UUID] = None
+    message: Optional[str] = None
     answer: str
+    response: Optional[str] = None
     status: str = "success"
