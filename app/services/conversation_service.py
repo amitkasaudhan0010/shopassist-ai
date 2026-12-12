@@ -44,6 +44,8 @@ def get_customer_session(
     return db.scalar(statement)
 
 
+from datetime import datetime, timezone
+
 def save_message(
     db: Session,
     session_id: UUID,
@@ -52,6 +54,13 @@ def save_message(
 ) -> ChatMessage:
     if role not in {"user", "assistant"}:
         raise ValueError("Invalid message role")
+
+    session = db.get(ChatSession, session_id)
+
+    if session is None:
+        raise ValueError("Conversation does not exist")
+
+    session.updated_at = datetime.now(timezone.utc)
 
     message = ChatMessage(
         session_id=session_id,
