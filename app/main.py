@@ -1,6 +1,6 @@
 
 from fastapi import FastAPI
-
+from app.api.v1.routes import conversations
 from app.api.v1.routes import (
     health,
     chat,
@@ -30,6 +30,11 @@ app.include_router(
     prefix="/api/v1"
 )
 
+app.include_router(
+    conversations.router,
+    prefix="/api/v1",
+    tags=["Conversations"],
+)
 
 @app.get("/")
 def home():
