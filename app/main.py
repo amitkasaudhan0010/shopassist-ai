@@ -1,25 +1,32 @@
+
 from fastapi import FastAPI
 
+from app.api.v1.routes import health, chat
+
+
 app = FastAPI(
-    title="Shopify API",
-    description="This is a Shopify API built with FastAPI",
+    title="ShopAssist AI",
+    description="AI-powered e-commerce customer support platform",
     version="1.0.0"
 )
 
+
+# Register API routers
+app.include_router(
+    health.router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    chat.router,
+    prefix="/api/v1"
+)
+
+
 @app.get("/")
-async def root():
-    return {"application": "ShopAssist AI",
-        "message": "Welcome to ShopAssist AI",
-        "status": "running"}
-
-@app.get("/health")
-async def health():
-    return {"status": "healthy"}
-
-@app.get("/api/v1/info")
-async def info():
+def home():
     return {
-        "name": "ShopAssist AI",
-        "version": "1.0.0",
-        "description": "Intelligent customer support platform"
-        }
+        "application": "ShopAssist AI",
+        "message": "Backend is running",
+        "version": "1.0.0"
+    }
