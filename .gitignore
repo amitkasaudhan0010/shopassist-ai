@@ -1,8 +1,11 @@
-
 venv/
 __pycache__/
+**/__pycache__/
 *.pyc
 .env
 .pytest_cache/
 .coverage
 .DS_Store
+*.db
+*.sqlite3
+*.sqlite

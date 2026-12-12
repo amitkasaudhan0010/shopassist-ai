@@ -1,7 +1,11 @@
 
 from fastapi import FastAPI
 
-from app.api.v1.routes import health, chat
+from app.api.v1.routes import (
+    health,
+    chat,
+    customers
+)
 
 
 app = FastAPI(
@@ -11,7 +15,6 @@ app = FastAPI(
 )
 
 
-# Register API routers
 app.include_router(
     health.router,
     prefix="/api/v1"
@@ -19,6 +22,11 @@ app.include_router(
 
 app.include_router(
     chat.router,
+    prefix="/api/v1"
+)
+
+app.include_router(
+    customers.router,
     prefix="/api/v1"
 )
 
