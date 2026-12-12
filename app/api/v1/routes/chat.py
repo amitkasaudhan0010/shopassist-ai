@@ -1,30 +1,46 @@
+import logging
+from uuid import uuid4
 
-from fastapi import APIRouter, status
-
-from app.schemas.chat import (
-    ChatRequest,
-    ChatResponse
+from fastapi import APIRouter, HTTPException
+from groq import (
+    APIConnectionError,
+    APIStatusError,
+    RateLimitError,
 )
 
-from app.services.chat_service import (
-    process_customer_message
-)
+from app.schemas.chat import ChatRequest, ChatResponse
+from app.services.chat_service import generate_chat_response
+
+router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
-router = APIRouter(
-    prefix="/chat",
-    tags=["Customer Support"]
-)
+@router.post("/chat", response_model=ChatResponse)
+async def chat(request: ChatRequest):
+    try:
+        answer = await generate_chat_response(request.message)
 
+        return ChatResponse(
+            conversation_id=request.conversation_id or uuid4(),
+            message=request.message,
+            answer=answer,
+            status="success"
+        )
 
-@router.post(
-    "",
-    response_model=ChatResponse,
-    status_code=status.HTTP_200_OK
-)
-def chat_with_support(
-    request: ChatRequest
-):
-    response = process_customer_message(request)
+    except RateLimitError:
+        raise HTTPException(
+            status_code=429,
+            detail="AI service rate limit reached. Please try again later.",
+        )
 
-    return response
+    except APIConnectionError:
+        raise HTTPException(
+            status_code=503,
+            detail="AI service is temporarily unavailable.",
+        )
+
+    except APIStatusError:
+        raise HTTPException(
+            status_code=502,
+            detail="AI service returned an error.",
+        )
